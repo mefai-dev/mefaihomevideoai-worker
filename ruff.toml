@@ -1,0 +1,36 @@
+# Ruff configuration for the worker package. Kept as a standalone file so
+# downstream tools (editors, CI) pick it up without parsing pyproject.toml.
+
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[lint]
+select = [
+  "E",   # pycodestyle errors
+  "W",   # pycodestyle warnings
+  "F",   # pyflakes
+  "I",   # isort
+  "B",   # flake8-bugbear
+  "C4",  # flake8-comprehensions
+  "UP",  # pyupgrade
+  "SIM", # flake8-simplify
+  "PL",  # pylint (subset ruff supports)
+  "RUF", # ruff-specific rules
+]
+ignore = [
+  "PLR0913", # allow many function arguments where it reads clearer
+  "PLR2004", # HTTP status codes are universal; naming them adds noise
+  "PLR0915", # orchestrator functions are deliberately long
+]
+
+[lint.per-file-ignores]
+"tests/**/*.py" = [
+  "PLR2004", # allow magic numbers in assertions
+  "S101",    # assert is fine in tests
+]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

@@ -1,0 +1,103 @@
+# ComfyUI running inside an isolated container with GPU access.
+#
+# Bring it up after running scripts/bootstrap.ps1 (Windows) or
+# scripts/bootstrap.sh (Linux), which generates .env with the image digest
+# and the web UI password.
+#
+#   docker compose up -d
+#
+# The container is only reachable from localhost on the host. There is no
+# configuration in this file that can expose it to the LAN or the internet.
+
+services:
+  comfyui:
+    container_name: mefai-comfyui
+    # We build a thin custom layer on top of the digest-pinned ai-dock
+    # image to swap in a Blackwell-capable torch build. The base image
+    # stays fully pinned via BASE_IMAGE, so the provenance of the
+    # upstream bits is still recorded in .env.
+    image: mefai/comfyui:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: ${COMFYUI_IMAGE}@${COMFYUI_IMAGE_DIGEST}
+    restart: unless-stopped
+    init: true
+
+    # GPU access through the NVIDIA Container Toolkit. If a host can only
+    # attach GPUs via the legacy syntax, swap this block for:
+    #   runtime: nvidia
+    #   environment:
+    #     - NVIDIA_VISIBLE_DEVICES=all
+    #     - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    environment:
+      - TZ=${TZ}
+      - WEB_ENABLE_AUTH=true
+      - WEB_USER=${WEB_USER}
+      - WEB_PASSWORD=${WEB_PASSWORD}
+      # ComfyUI itself must listen on the container's external interface so
+      # Docker's port-publish rules can forward traffic into it. Host-side
+      # exposure is still limited to 127.0.0.1 via the `ports` mapping below.
+      - COMFYUI_ARGS=--listen 0.0.0.0 --port 8188
+      # Disable ai-dock's public-exposure knobs. These are belt-and-braces:
+      # the Dockerfile also flips autostart=false for every corresponding
+      # supervisord program, but setting numprocs/count to 0 here means a
+      # forgotten supervisord conf cannot silently re-enable them.
+      # Was: ai-dock spawns 4 anonymous Cloudflare quicktunnels by default,
+      # each exposing ComfyUI over the public internet - violates the
+      # loopback-only guarantee in the file header.
+      - CF_QUICK_TUNNELS_COUNT=0
+
+    ports:
+      - "${COMFYUI_HOST_BIND}:${COMFYUI_PORT}:8188"
+      # Raw ComfyUI port, exposed on loopback only so the on-host worker
+      # daemon can bypass Caddy's form-auth. Does not broaden LAN exposure:
+      # 127.0.0.1 binds to the host's loopback interface exclusively.
+      - "127.0.0.1:18188:18188"
+
+    volumes:
+      - ./models:/opt/ComfyUI/models
+      - ./output:/opt/ComfyUI/output
+      - ./workflows:/opt/ComfyUI/user/default/workflows
+
+    # Hardening. `read_only: true` and an explicit non-root `user:` are
+    # deferred to the second hardening pass because the upstream image
+    # relies on supervisord writing under /var and expects to drop
+    # privileges itself. Tracked in CHANGELOG under Unreleased.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+    pids_limit: 1024
+    mem_limit: 32g
+    cpus: 10
+
+    healthcheck:
+      test:
+        ["CMD-SHELL", "curl -fsS http://127.0.0.1:8188/system_stats || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+
+    networks:
+      - mefai-net
+
+networks:
+  mefai-net:
+    driver: bridge
+    internal: false

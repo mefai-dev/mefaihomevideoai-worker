@@ -1,0 +1,90 @@
+{
+  "_notes": "CogVideoX-2B fallback pipeline, validated against ComfyUI /object_info on 2026-04-20 against kijai/ComfyUI-CogVideoXWrapper HEAD. Runs when the primary Wan 2.2 workflow trips VRAM or times out. The wrapper's canonical T2V layout uses a standalone CLIPLoader (with `type='sd3'`) to provide the T5-XXL encoder to CogVideoTextEncode - the same `umt5-xxl-enc-fp8_e4m3fn.safetensors` we ship for Wan is reused here. DownloadAndLoadCogVideoModel reads from /opt/ComfyUI/models/CogVideo/CogVideoX-2b/ (diffusers layout) so no download fires at runtime. CogVideoX-2B native resolution is 720x480 (16:9); `_patch` therefore does NOT expose width/height - our 9:16 job spec is intentionally ignored on this fallback path to keep the VRAM envelope small.",
+  "_patch": {
+    "positive":   ["10", "prompt"],
+    "negative":   ["11", "prompt"],
+    "seed":       ["30", "seed"],
+    "num_frames": ["30", "num_frames"],
+    "fps":        ["50", "frame_rate"],
+    "steps":      ["30", "steps"],
+    "cfg":        ["30", "cfg"]
+  },
+  "_output_node": "50",
+  "15": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5-xxl-enc-fp8_e4m3fn.safetensors",
+      "type": "sd3"
+    }
+  },
+  "20": {
+    "class_type": "DownloadAndLoadCogVideoModel",
+    "inputs": {
+      "model": "THUDM/CogVideoX-2b",
+      "precision": "bf16",
+      "quantization": "disabled",
+      "enable_sequential_cpu_offload": true,
+      "attention_mode": "sdpa",
+      "load_device": "offload_device"
+    }
+  },
+  "10": {
+    "class_type": "CogVideoTextEncode",
+    "inputs": {
+      "clip": ["15", 0],
+      "prompt": "",
+      "strength": 1.0,
+      "force_offload": true
+    }
+  },
+  "11": {
+    "class_type": "CogVideoTextEncode",
+    "inputs": {
+      "clip": ["15", 0],
+      "prompt": "",
+      "strength": 1.0,
+      "force_offload": true
+    }
+  },
+  "30": {
+    "class_type": "CogVideoSampler",
+    "inputs": {
+      "model": ["20", 0],
+      "positive": ["10", 0],
+      "negative": ["11", 0],
+      "num_frames": 48,
+      "steps": 50,
+      "cfg": 6.0,
+      "seed": 12345,
+      "scheduler": "CogVideoXDDIM"
+    }
+  },
+  "41": {
+    "class_type": "CogVideoDecode",
+    "inputs": {
+      "vae": ["20", 1],
+      "samples": ["30", 0],
+      "enable_vae_tiling": true,
+      "tile_sample_min_height": 96,
+      "tile_sample_min_width": 96,
+      "tile_overlap_factor_height": 0.083,
+      "tile_overlap_factor_width": 0.083,
+      "auto_tile_size": true
+    }
+  },
+  "50": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["41", 0],
+      "frame_rate": 8,
+      "loop_count": 0,
+      "filename_prefix": "mefai_cogvideox",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "save_metadata": false,
+      "pingpong": false,
+      "save_output": true
+    }
+  }
+}

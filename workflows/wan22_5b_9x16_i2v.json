@@ -1,0 +1,209 @@
+{
+    "_notes":  "Wan 2.2 TI2V-5B Turbo 9:16 I2V pipeline. Derived from wan22_5b_9x16.json: removed node 40 (WanVideoEmptyEmbeds); added 42 (LoadImage), 43 (WanVideoImageResizeToClosest), 44 (WanVideoImageToVideoEncode); rewired node 30.image_embeds to [44,0]. Node 21 VAELoader is reused for both image encode via node 44 and video decode via node 41. patch_video_workflow fills the image role from the comfy.upload_image result.",
+    "_patch":  {
+                   "positive":  [
+                                    "10",
+                                    "positive_prompt"
+                                ],
+                   "negative":  [
+                                    "10",
+                                    "negative_prompt"
+                                ],
+                   "seed":  [
+                                "30",
+                                "seed"
+                            ],
+                   "width":  [
+                                 "45",
+                                 "width"
+                             ],
+                   "height":  [
+                                  "45",
+                                  "height"
+                              ],
+                   "num_frames":  [
+                                      "45",
+                                      "num_frames"
+                                  ],
+                   "fps":  [
+                               "50",
+                               "frame_rate"
+                           ],
+                   "steps":  [
+                                 "30",
+                                 "steps"
+                             ],
+                   "cfg":  [
+                               "30",
+                               "cfg"
+                           ],
+                   "image":  [
+                                 "42",
+                                 "image"
+                             ]
+               },
+    "_output_node":  "50",
+    "10":  {
+               "class_type":  "WanVideoTextEncode",
+               "inputs":  {
+                              "positive_prompt":  "",
+                              "negative_prompt":  "",
+                              "t5":  [
+                                         "11",
+                                         0
+                                     ],
+                              "force_offload":  true,
+                              "use_disk_cache":  false
+                          }
+           },
+    "11":  {
+               "class_type":  "LoadWanVideoT5TextEncoder",
+               "inputs":  {
+                              "model_name":  "umt5-xxl-enc-fp8_e4m3fn.safetensors",
+                              "precision":  "bf16",
+                              "load_device":  "offload_device",
+                              "quantization":  "fp8_e4m3fn"
+                          }
+           },
+    "20":  {
+               "class_type":  "WanVideoModelLoader",
+               "inputs":  {
+                              "model":  "Wan2_2-TI2V-5B-Turbo_fp16.safetensors",
+                              "base_precision":  "fp16",
+                              "quantization":  "fp8_e4m3fn",
+                              "load_device":  "offload_device",
+                              "attention_mode":  "sdpa",
+                              "compile_args":  null,
+                              "block_swap_args":  null
+                          }
+           },
+    "21":  {
+               "class_type":  "WanVideoVAELoader",
+               "inputs":  {
+                              "model_name":  "Wan2_2_VAE_bf16.safetensors",
+                              "precision":  "bf16"
+                          }
+           },
+    "30":  {
+               "class_type":  "WanVideoSampler",
+               "inputs":  {
+                              "model":  [
+                                            "20",
+                                            0
+                                        ],
+                              "text_embeds":  [
+                                                  "10",
+                                                  0
+                                              ],
+                              "image_embeds":  [
+                                                   "45",
+                                                   0
+                                               ],
+                              "steps":  8,
+                              "cfg":  1.0,
+                              "shift":  5.0,
+                              "seed":  12345,
+                              "force_offload":  true,
+                              "scheduler":  "flowmatch_pusa",
+                              "riflex_freq_index":  0
+                          }
+           },
+    "41":  {
+               "class_type":  "WanVideoDecode",
+               "inputs":  {
+                              "vae":  [
+                                          "21",
+                                          0
+                                      ],
+                              "samples":  [
+                                              "30",
+                                              0
+                                          ],
+                              "enable_vae_tiling":  true,
+                              "tile_x":  272,
+                              "tile_y":  272,
+                              "tile_stride_x":  144,
+                              "tile_stride_y":  128
+                          }
+           },
+    "50":  {
+               "class_type":  "VHS_VideoCombine",
+               "inputs":  {
+                              "images":  [
+                                             "41",
+                                             0
+                                         ],
+                              "frame_rate":  24,
+                              "loop_count":  0,
+                              "filename_prefix":  "mefai_wan22",
+                              "format":  "video/h264-mp4",
+                              "pix_fmt":  "yuv420p",
+                              "crf":  18,
+                              "save_metadata":  false,
+                              "pingpong":  false,
+                              "save_output":  true
+                          }
+           },
+    "42":  {
+               "inputs":  {
+                              "image":  "placeholder.png"
+                          },
+               "_meta":  {
+                             "title":  "Load input image (I2V)"
+                         },
+               "class_type":  "LoadImage"
+           },
+    "43":  {
+               "inputs":  {
+                              "generation_height":  832,
+                              "aspect_ratio_preservation":  "stretch_to_new",
+                              "generation_width":  480,
+                              "image":  [
+                                            "42",
+                                            0
+                                        ]
+                          },
+               "_meta":  {
+                             "title":  "Resize input to 480x832"
+                         },
+               "class_type":  "WanVideoImageResizeToClosest"
+           },
+    "44":  {
+               "inputs":  {
+                              "image":  [
+                                            "43",
+                                            0
+                                        ],
+                              "vae":  [
+                                          "21",
+                                          0
+                                      ],
+                              "noise_aug_strength":  0,
+                              "latent_strength":  1,
+                              "tile_y":  272,
+                              "tile_stride_x":  144,
+                              "enable_vae_tiling":  false,
+                              "tile_stride_y":  128,
+                              "tile_x":  272
+                          },
+               "class_type":  "WanVideoEncode",
+               "_meta":  {
+                             "title":  "Encode start image to latent (TI2V-5B)"
+                         }
+           },
+    "45":  {
+               "inputs":  {
+                              "extra_latents":  [
+                                                    "44",
+                                                    0
+                                                ],
+                              "width":  480,
+                              "height":  832,
+                              "num_frames":  72
+                          },
+               "_meta":  {
+                             "title":  "Empty embeds with extra_latents (I2V injection)"
+                         },
+               "class_type":  "WanVideoEmptyEmbeds"
+           }
+}

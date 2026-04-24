@@ -1,0 +1,55 @@
+# Environments
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.eggs/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build / dist
+build/
+dist/
+*.whl
+
+# Runtime artifacts
+out/
+output/
+logs/
+*.log
+tmp/
+debug/
+
+# Model weights (never commit)
+models/
+*.safetensors
+*.ckpt
+*.bin
+*.pt
+*.pth
+*.gguf
+
+# Rendered media (kept off git, posted to cloud directly)
+*.mp4
+*.webm
+*.png
+!assets/logos/DEFAULT.png
+!assets/logos/*.png
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

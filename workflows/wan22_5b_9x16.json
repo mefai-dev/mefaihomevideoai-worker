@@ -1,0 +1,103 @@
+{
+  "_notes": "DRAFT - Wan 2.2 TI2V-5B Turbo 9:16 pipeline for the MEFAI Home Worker worker. Custom nodes required: kijai/ComfyUI-WanVideoWrapper plus Kosinkadink/ComfyUI-VideoHelperSuite. Node input names below follow the upstream WanVideoWrapper API as of 2025-Q3; if a node type is renamed by the wrapper, update both the node `class_type` AND the corresponding `_patch` target. A6 smoke test must confirm each node loads before the daemon relies on this file.",
+  "_patch": {
+    "positive":   ["10", "positive_prompt"],
+    "negative":   ["10", "negative_prompt"],
+    "seed":       ["30", "seed"],
+    "width":      ["40", "width"],
+    "height":     ["40", "height"],
+    "num_frames": ["40", "num_frames"],
+    "fps":        ["50", "frame_rate"],
+    "steps":      ["30", "steps"],
+    "cfg":        ["30", "cfg"]
+  },
+  "_output_node": "50",
+  "10": {
+    "class_type": "WanVideoTextEncode",
+    "inputs": {
+      "positive_prompt": "",
+      "negative_prompt": "",
+      "t5": ["11", 0],
+      "force_offload": true,
+      "use_disk_cache": false
+    }
+  },
+  "11": {
+    "class_type": "LoadWanVideoT5TextEncoder",
+    "inputs": {
+      "model_name": "umt5-xxl-enc-fp8_e4m3fn.safetensors",
+      "precision": "bf16",
+      "load_device": "offload_device",
+      "quantization": "fp8_e4m3fn"
+    }
+  },
+  "20": {
+    "class_type": "WanVideoModelLoader",
+    "inputs": {
+      "model": "Wan2_2-TI2V-5B-Turbo_fp16.safetensors",
+      "base_precision": "fp16",
+      "quantization": "fp8_e4m3fn",
+      "load_device": "offload_device",
+      "attention_mode": "sdpa",
+      "compile_args": null,
+      "block_swap_args": null
+    }
+  },
+  "21": {
+    "class_type": "WanVideoVAELoader",
+    "inputs": {
+      "model_name": "Wan2_2_VAE_bf16.safetensors",
+      "precision": "bf16"
+    }
+  },
+  "40": {
+    "class_type": "WanVideoEmptyEmbeds",
+    "inputs": {
+      "width": 480,
+      "height": 832,
+      "num_frames": 72
+    }
+  },
+  "30": {
+    "class_type": "WanVideoSampler",
+    "inputs": {
+      "model": ["20", 0],
+      "text_embeds": ["10", 0],
+      "image_embeds": ["40", 0],
+      "steps": 8,
+      "cfg": 1.0,
+      "shift": 5.0,
+      "seed": 12345,
+      "force_offload": true,
+      "scheduler": "flowmatch_pusa",
+      "riflex_freq_index": 0
+    }
+  },
+  "41": {
+    "class_type": "WanVideoDecode",
+    "inputs": {
+      "vae": ["21", 0],
+      "samples": ["30", 0],
+      "enable_vae_tiling": true,
+      "tile_x": 272,
+      "tile_y": 272,
+      "tile_stride_x": 144,
+      "tile_stride_y": 128
+    }
+  },
+  "50": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["41", 0],
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "mefai_wan22",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "save_metadata": false,
+      "pingpong": false,
+      "save_output": true
+    }
+  }
+}
