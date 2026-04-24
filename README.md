@@ -127,7 +127,8 @@ mypy --config-file mypy.ini
 pytest --cov
 ```
 
-Targets: ruff clean, mypy strict clean, `coverage >= 70%`.
+Targets: ruff clean, mypy strict clean, `coverage >= 55%` (the floor
+enforced by `pyproject.toml`; current run sits around 58%).
 
 ## Security notes
 
