@@ -126,10 +126,7 @@ class Settings(BaseSettings):
         raw = v.get_secret_value()
         if not _TOKEN_RE.match(raw):
             # Never include the token itself in the error.
-            msg = (
-                "MEFAI_WORKER_WORKER_TOKEN must be 32-256 URL-safe characters "
-                "([A-Za-z0-9_-])"
-            )
+            msg = "MEFAI_WORKER_WORKER_TOKEN must be 32-256 URL-safe characters ([A-Za-z0-9_-])"
             raise ValueError(msg)
         return v
 

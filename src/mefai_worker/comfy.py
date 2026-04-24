@@ -123,13 +123,10 @@ class ComfyClient:
                     if status.get("completed") is True:
                         return entry
                     if status.get("status_str") == "error":
-                        raise ComfyError(
-                            f"ComfyUI reported failure for {prompt_id}: " f"{status!r}"
-                        )
+                        raise ComfyError(f"ComfyUI reported failure for {prompt_id}: {status!r}")
             if asyncio.get_running_loop().time() > deadline:
                 raise TimeoutError(
-                    f"ComfyUI prompt {prompt_id} did not complete within "
-                    f"{self._max_wait}s"
+                    f"ComfyUI prompt {prompt_id} did not complete within {self._max_wait}s"
                 )
             await asyncio.sleep(self._poll)
 
@@ -156,9 +153,7 @@ class ComfyClient:
             data = {"overwrite": "true", "type": "input"}
             resp = await self._client.post("/upload/image", files=files, data=data)
         if resp.status_code >= 400:
-            raise ComfyError(
-                f"/upload/image returned {resp.status_code}: {resp.text[:200]}"
-            )
+            raise ComfyError(f"/upload/image returned {resp.status_code}: {resp.text[:200]}")
         body = resp.json()
         echoed = body.get("name")
         if not isinstance(echoed, str) or not echoed:
@@ -265,14 +260,8 @@ def extract_output_refs(history_entry: dict[str, Any]) -> list[dict[str, str]]:
                     refs.append(
                         {
                             "filename": filename,
-                            "subfolder": (
-                                subfolder if isinstance(subfolder, str) else ""
-                            ),
-                            "type": (
-                                folder_type
-                                if isinstance(folder_type, str)
-                                else "output"
-                            ),
+                            "subfolder": (subfolder if isinstance(subfolder, str) else ""),
+                            "type": (folder_type if isinstance(folder_type, str) else "output"),
                         }
                     )
     return refs

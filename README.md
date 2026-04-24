@@ -75,8 +75,12 @@ the queue simply stays full until the worker comes back.
   scripted NSSM installer for Windows (service auto-start, 10 MiB log
   rotation, restart-on-crash) and a systemd unit example for Linux.
 - **Typed, tested, gated** - `pydantic-settings` for configuration,
-  `httpx.MockTransport` for the client test suite, `mypy --strict` clean,
-  `ruff` clean, `pytest --cov >= 70%`.
+  `httpx.MockTransport` for the client test suite, `mypy --strict`
+  clean, `ruff check` clean, `ruff format` clean. The unit suite hits
+  roughly 58% line coverage end-to-end; the orchestration modules
+  (`main.py`, `video.py`) are exercised by manual smoke tests rather
+  than unit-mocked. `pyproject.toml` enforces a floor so coverage
+  cannot regress unnoticed.
 
 ## Repo layout
 

@@ -117,9 +117,7 @@ def _apply(
     node_id, input_name = target
     node = wf.get(node_id)
     if not isinstance(node, dict):
-        raise ComfyError(
-            f"`_patch[{role!r}]` points at node {node_id!r} which is absent"
-        )
+        raise ComfyError(f"`_patch[{role!r}]` points at node {node_id!r} which is absent")
     inputs = node.get("inputs")
     if not isinstance(inputs, dict):
         raise ComfyError(f"node {node_id!r} has no `inputs` dict")
@@ -401,9 +399,7 @@ def load_video_workflow(path: Path) -> dict[str, Any]:
     return tpl
 
 
-def derive_variant_seed(
-    base_seed: int, variant_index: int, *, explicit: bool = True
-) -> int:
+def derive_variant_seed(base_seed: int, variant_index: int, *, explicit: bool = True) -> int:
     """Per-variant seed derivation.
 
     When `explicit` is True (job specified a seed), we offset the base

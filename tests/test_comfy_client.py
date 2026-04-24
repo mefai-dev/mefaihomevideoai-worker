@@ -122,9 +122,7 @@ async def test_fetch_output_returns_bytes() -> None:
 
     c = _mock_client(handler)
     try:
-        data = await c.fetch_output(
-            filename="out.png", subfolder="", folder_type="output"
-        )
+        data = await c.fetch_output(filename="out.png", subfolder="", folder_type="output")
         assert data == b"\x89PNG"
     finally:
         await c.aclose()

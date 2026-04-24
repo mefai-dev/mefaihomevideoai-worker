@@ -96,9 +96,7 @@ class VpsClient:
             reraise=True,
             stop=stop_after_attempt(5),
             wait=wait_exponential(multiplier=1.0, min=1.0, max=30.0),
-            retry=retry_if_exception_type(
-                (httpx.TransportError, httpx.HTTPStatusError)
-            ),
+            retry=retry_if_exception_type((httpx.TransportError, httpx.HTTPStatusError)),
         ):
             with attempt:
                 resp = await self._client.request(method, path, **kwargs)

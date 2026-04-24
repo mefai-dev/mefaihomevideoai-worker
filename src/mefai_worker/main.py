@@ -109,9 +109,7 @@ def _load_video_templates(
     fallback: dict[str, Any] | None = None
     i2v: dict[str, Any] | None = None
     try:
-        primary = video.load_video_workflow(
-            _resolve_workflow(settings.primary_workflow)
-        )
+        primary = video.load_video_workflow(_resolve_workflow(settings.primary_workflow))
         log.info(
             "video.workflow.loaded",
             role="primary",
@@ -126,9 +124,7 @@ def _load_video_templates(
         )
     if settings.fallback_workflow:
         try:
-            fallback = video.load_video_workflow(
-                _resolve_workflow(settings.fallback_workflow)
-            )
+            fallback = video.load_video_workflow(_resolve_workflow(settings.fallback_workflow))
             log.info(
                 "video.workflow.loaded",
                 role="fallback",
@@ -148,9 +144,7 @@ def _load_video_templates(
             reason="disabled_by_settings",
         )
     try:
-        i2v = video.load_video_workflow(
-            _resolve_workflow(settings.i2v_workflow)
-        )
+        i2v = video.load_video_workflow(_resolve_workflow(settings.i2v_workflow))
         log.info(
             "video.workflow.loaded",
             role="i2v",
@@ -244,27 +238,19 @@ async def _run_video_job(
         preset = MotionPreset(preset_raw) if preset_raw else MotionPreset.BULL_RUN
     except ValueError:
         preset = MotionPreset.BULL_RUN
-    token_symbol = (
-        job.get("token_symbol") if isinstance(job.get("token_symbol"), str) else None
-    )
+    token_symbol = job.get("token_symbol") if isinstance(job.get("token_symbol"), str) else None
     user_prompt = job.get("prompt") if isinstance(job.get("prompt"), str) else None
     positive, negative = build_video_prompts(preset, token_symbol, user_prompt)
 
     base_seed = job.get("seed")
     explicit_seed = isinstance(base_seed, int)
-    base_seed_int = (
-        base_seed
-        if isinstance(base_seed, int)
-        else (uuid.uuid4().int & 0x7FFFFFFF)
-    )
+    base_seed_int = base_seed if isinstance(base_seed, int) else (uuid.uuid4().int & 0x7FFFFFFF)
 
     tmp_root = Path(settings.temp_dir)
     tmp_root.mkdir(parents=True, exist_ok=True)
     job_start = time.perf_counter()
 
-    with tempfile.TemporaryDirectory(
-        prefix=f"videojob-{job_id}-", dir=tmp_root
-    ) as _tmp:
+    with tempfile.TemporaryDirectory(prefix=f"videojob-{job_id}-", dir=tmp_root) as _tmp:
         tmp = Path(_tmp)
 
         # I2V path: if the job carries an input image, fetch it once,
@@ -279,15 +265,12 @@ async def _run_video_job(
         if isinstance(input_image_url, str) and input_image_url:
             if i2v_template is None:
                 raise ComfyError(
-                    "job carries input_image_url but i2v workflow "
-                    "failed to load at startup"
+                    "job carries input_image_url but i2v workflow failed to load at startup"
                 )
             src = tmp / f"{job_id}_input.bin"
             await download_input(comfy._client, input_image_url, src)
             normalize_input(src)  # in-place PNG conversion, <=2048px
-            image_filename = await comfy.upload_image(
-                src, name=f"{job_id}_input.png"
-            )
+            image_filename = await comfy.upload_image(src, name=f"{job_id}_input.png")
             log.info(
                 "video.input_image.ready",
                 job_id=job_id,
@@ -299,9 +282,7 @@ async def _run_video_job(
 
         for idx in range(num_variants):
             variant_start = time.perf_counter()
-            seed = video.derive_variant_seed(
-                base_seed_int, idx, explicit=explicit_seed
-            )
+            seed = video.derive_variant_seed(base_seed_int, idx, explicit=explicit_seed)
             raw_path = tmp / f"{job_id}_v{idx}.mp4"
 
             out_path, model_tag = await video.run_video_job(

@@ -32,9 +32,7 @@ def test_happy_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     assert s.worker_token.get_secret_value() == "a" * 64
 
 
-def test_http_api_base_rejected(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_http_api_base_rejected(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     env = _base_env(tmp_path)
     env["MEFAI_WORKER_API_BASE"] = "http://api.example.com"
     for k, v in env.items():
@@ -54,9 +52,7 @@ def test_bad_token_rejected(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
     assert "URL-safe" in str(excinfo.value)
 
 
-def test_bad_comfy_auth_rejected(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_bad_comfy_auth_rejected(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     env = _base_env(tmp_path)
     env["MEFAI_WORKER_COMFY_AUTH"] = "no-colon"
     for k, v in env.items():
@@ -74,9 +70,7 @@ def test_log_level_normalized(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     assert s.log_level == "DEBUG"
 
 
-def test_ensure_dirs_creates_paths(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_ensure_dirs_creates_paths(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     for k, v in _base_env(tmp_path).items():
         monkeypatch.setenv(k, v)
     s = Settings()  # type: ignore[call-arg]
@@ -85,9 +79,7 @@ def test_ensure_dirs_creates_paths(
     assert s.temp_dir.is_dir()
 
 
-def test_video_pipeline_defaults(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_video_pipeline_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     for k, v in _base_env(tmp_path).items():
         monkeypatch.setenv(k, v)
     s = Settings()  # type: ignore[call-arg]
@@ -99,9 +91,7 @@ def test_video_pipeline_defaults(
     assert s.max_job_duration_sec == 600
 
 
-def test_video_pipeline_overrides(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_video_pipeline_overrides(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     env = _base_env(tmp_path)
     env["MEFAI_WORKER_PRIMARY_WORKFLOW"] = "workflows/custom.json"
     env["MEFAI_WORKER_OUTPUT_CRF"] = "23"
@@ -116,9 +106,7 @@ def test_video_pipeline_overrides(
     assert s.max_job_duration_sec == 120
 
 
-def test_output_crf_out_of_range_rejected(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_output_crf_out_of_range_rejected(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     env = _base_env(tmp_path)
     env["MEFAI_WORKER_OUTPUT_CRF"] = "99"
     for k, v in env.items():

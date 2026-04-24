@@ -17,9 +17,7 @@ from mefai_worker.comfy import (
 
 
 def _template() -> dict[str, object]:
-    path = (
-        Path(__file__).resolve().parents[1] / "workflows" / "sdxl_turbo_lightning.json"
-    )
+    path = Path(__file__).resolve().parents[1] / "workflows" / "sdxl_turbo_lightning.json"
     return load_workflow_template(path)
 
 

@@ -95,9 +95,7 @@ def test_apply_overlay_invokes_ffmpeg_with_expected_args(
 
     monkeypatch.setattr(overlay, "log", _Silent())
 
-    result = apply_logo_overlay(
-        src, token_symbol="BNB", logo_dir=tmp_path, crf=20, timeout_sec=45
-    )
+    result = apply_logo_overlay(src, token_symbol="BNB", logo_dir=tmp_path, crf=20, timeout_sec=45)
     assert result.name == "in_final.mp4"
     assert result.exists()
 

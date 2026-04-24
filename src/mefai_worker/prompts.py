@@ -55,8 +55,7 @@ _POSITIVE: Final[dict[MotionPreset, str]] = {
         "confident bullish energy, sharp vertical ascent"
     ),
     MotionPreset.DUMP_IT: (
-        "sudden downward cascade, red candles stacking, "
-        "panic selling, sharp vertical descent"
+        "sudden downward cascade, red candles stacking, panic selling, sharp vertical descent"
     ),
     MotionPreset.BULL_RUN: (
         "sustained bullish trend, roaring golden bull, confident rising markets, "
@@ -71,48 +70,38 @@ _POSITIVE: Final[dict[MotionPreset, str]] = {
         "cosmic financial euphoria"
     ),
     MotionPreset.CRASH: (
-        "vertical collapse, shattered glass charts, dramatic market implosion, "
-        "shock and awe"
+        "vertical collapse, shattered glass charts, dramatic market implosion, shock and awe"
     ),
     MotionPreset.RALLY: (
-        "decisive bullish reversal, cheering traders, sunrise over the skyline, "
-        "recovery in motion"
+        "decisive bullish reversal, cheering traders, sunrise over the skyline, recovery in motion"
     ),
     MotionPreset.CORRECTION: (
-        "measured pullback, orderly retracement, disciplined retreat, "
-        "healthy technical cool-down"
+        "measured pullback, orderly retracement, disciplined retreat, healthy technical cool-down"
     ),
     MotionPreset.BREAKOUT: (
-        "price piercing a long-held ceiling, resistance shattering, "
-        "decisive acceleration upward"
+        "price piercing a long-held ceiling, resistance shattering, decisive acceleration upward"
     ),
     MotionPreset.BREAKDOWN: (
-        "price puncturing a long-held floor, support collapsing, "
-        "decisive acceleration downward"
+        "price puncturing a long-held floor, support collapsing, decisive acceleration downward"
     ),
     MotionPreset.SIDEWAYS: (
-        "flat consolidation range, horizontal channel, patient accumulation, "
-        "quiet tension"
+        "flat consolidation range, horizontal channel, patient accumulation, quiet tension"
     ),
     MotionPreset.VOLATILE: (
         "chaotic whipsaw motion, lightning-fast reversals, turbulent storm clouds, "
         "high-amplitude swings"
     ),
     MotionPreset.STEADY_CLIMB: (
-        "gentle upward gradient, rolling green hills, patient compounding, "
-        "calm optimism"
+        "gentle upward gradient, rolling green hills, patient compounding, calm optimism"
     ),
     MotionPreset.CAPITULATION: (
-        "final exhaustion flush, exhausted traders, bottom formed on high volume, "
-        "smoke clearing"
+        "final exhaustion flush, exhausted traders, bottom formed on high volume, smoke clearing"
     ),
     MotionPreset.EUPHORIA: (
-        "peak blow-off top, golden confetti, ecstatic crowd, "
-        "fireworks over a skyline"
+        "peak blow-off top, golden confetti, ecstatic crowd, fireworks over a skyline"
     ),
     MotionPreset.ACCUMULATION: (
-        "quiet basing pattern, patient whale silhouettes, smart money entering, "
-        "pre-dawn calm"
+        "quiet basing pattern, patient whale silhouettes, smart money entering, pre-dawn calm"
     ),
 }
 
@@ -123,14 +112,10 @@ _NEGATIVE: Final[str] = (
 
 # Fixed stylistic baseline applied to every prompt - keeps outputs
 # coherent across presets without the VPS needing to repeat itself.
-_BASELINE: Final[str] = (
-    "cinematic photorealistic composition, 4k, dramatic lighting, sharp focus"
-)
+_BASELINE: Final[str] = "cinematic photorealistic composition, 4k, dramatic lighting, sharp focus"
 
 
-def build_prompts(
-    preset: MotionPreset, style_hint: str | None = None
-) -> tuple[str, str]:
+def build_prompts(preset: MotionPreset, style_hint: str | None = None) -> tuple[str, str]:
     """Return the (positive, negative) prompt pair for a job.
 
     Args:

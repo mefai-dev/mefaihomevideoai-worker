@@ -16,6 +16,7 @@ import logging
 import sys
 from typing import Any, cast
 
+import httpx
 import structlog
 from structlog.types import EventDict, Processor
 
@@ -37,6 +38,12 @@ def _redact_secrets(_logger: Any, _method: str, event_dict: EventDict) -> EventD
                 if secret and secret in out:
                     out = out.replace(secret, "***REDACTED***")
             return out
+        # httpx.URL instances render to str() eventually but structured
+        # logging frameworks may render the repr() or access .query
+        # directly, both of which can carry the token. Stringify first
+        # so the same substring-replace contract applies.
+        if isinstance(value, httpx.URL):
+            return scrub(str(value))
         if isinstance(value, dict):
             return {k: scrub(v) for k, v in value.items()}
         if isinstance(value, list):

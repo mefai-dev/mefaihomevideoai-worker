@@ -94,15 +94,13 @@ def test_load_video_templates_skips_when_fallback_unset(
     skipped = [
         e
         for e in events
-        if e.get("event") == "video.workflow.skipped"
-        and e.get("role") == "fallback"
+        if e.get("event") == "video.workflow.skipped" and e.get("role") == "fallback"
     ]
     assert len(skipped) == 1, f"expected one skipped event, got {events!r}"
 
     missing = [
         e
         for e in events
-        if e.get("event") == "video.workflow.missing"
-        and e.get("role") == "fallback"
+        if e.get("event") == "video.workflow.missing" and e.get("role") == "fallback"
     ]
     assert missing == []

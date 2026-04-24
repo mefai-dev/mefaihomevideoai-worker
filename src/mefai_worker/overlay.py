@@ -12,6 +12,7 @@ reproduce locally and debug with a flag flip.
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -23,6 +24,12 @@ log = get_logger(__name__)
 # Hard ceiling on one ffmpeg invocation. The encode itself runs in ~2-5 s
 # for a 3 s 480x832 clip on this box; 60 s is an emergency bail-out.
 OVERLAY_TIMEOUT_SEC: int = 60
+
+# Token symbols that make it into a filename must look like a token
+# symbol. Rejecting anything else keeps a malicious VPS payload from
+# nudging `logo_dir / f"{symbol}.png"` out of the configured logo
+# directory via `../` traversal.
+_VALID_TOKEN_SYMBOL = re.compile(r"^[A-Za-z0-9]{1,16}$")
 
 # Default filter: scale logo to 96px wide, 85% alpha, bottom-right with
 # 24px padding, fade-in 0.2 s -> 5 s visible window. `enable=between` uses
@@ -41,17 +48,19 @@ def _resolve_logo(logo_dir: Path, token_symbol: str | None) -> Path:
     """Return the PNG for `token_symbol` or DEFAULT.png as a fallback.
 
     Symbols are upper-cased before lookup so the VPS can ship either
-    "bnb" or "BNB" and hit the same file.
+    "bnb" or "BNB" and hit the same file. Any symbol that does not
+    match ``[A-Za-z0-9]{1,16}`` is ignored and DEFAULT.png is served
+    instead, so a hostile value like ``../../etc/passwd`` cannot nudge
+    the path outside of ``logo_dir``.
     """
-    if token_symbol:
+    if token_symbol and _VALID_TOKEN_SYMBOL.match(token_symbol):
         specific = logo_dir / f"{token_symbol.upper()}.png"
         if specific.is_file():
             return specific
     default = logo_dir / "DEFAULT.png"
     if not default.is_file():
         raise OverlayError(
-            f"no logo found for {token_symbol!r} and DEFAULT.png is missing "
-            f"under {logo_dir}"
+            f"no logo found for {token_symbol!r} and DEFAULT.png is missing under {logo_dir}"
         )
     return default
 
@@ -124,12 +133,8 @@ def apply_logo_overlay(
     except subprocess.CalledProcessError as exc:
         # Surface the ffmpeg stderr tail for log-based debugging.
         tail = (exc.stderr or "").strip().splitlines()[-5:]
-        raise OverlayError(
-            f"ffmpeg failed with rc={exc.returncode}: {' | '.join(tail)}"
-        ) from exc
+        raise OverlayError(f"ffmpeg failed with rc={exc.returncode}: {' | '.join(tail)}") from exc
     except subprocess.TimeoutExpired as exc:
-        raise OverlayError(
-            f"ffmpeg overlay exceeded {timeout_sec}s on {input_video}"
-        ) from exc
+        raise OverlayError(f"ffmpeg overlay exceeded {timeout_sec}s on {input_video}") from exc
     log.info("overlay.done", output=str(output), size=output.stat().st_size)
     return output
