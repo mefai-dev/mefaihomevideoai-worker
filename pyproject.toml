@@ -27,7 +27,7 @@ dependencies = [
   "pydantic-settings>=2.5,<3",
   "tenacity>=9.0,<10",
   "structlog>=24.4,<25",
-  "pillow>=10.4,<12",
+  "pillow>=10.4,<13",
 ]
 
 [project.optional-dependencies]
